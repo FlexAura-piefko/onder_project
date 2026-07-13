@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Цифровой РЭС — Штормовое</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #1e2a36;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        #res-v2 {
+            --bg: #ffffff;
+            --side: #f8fafc;
+            --panel: #ffffff;
+            --panel2: #f8fafc;
+            --border: #dce3ea;
+            --text: #1e2a36;
+            --muted: #5a6a7a;
+            --accent: #2e7d32;
+            --blue: #2e7d32;
+            --warn: #e6a020;
+            --danger: #c62828;
+            max-width: 1440px;
+            margin: 0 auto;
+            background: var(--bg);
+            border-radius: 24px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.06);
+            padding: 20px;
+        }
+        #res-v2 * { color: inherit; box-sizing: border-box; }
+        #res-v2 .layout {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 20px;
+            min-height: 80vh;
+        }
+        #res-v2 .sidebar {
+            background: var(--side);
+            border-radius: 20px;
+            padding: 20px 16px;
+            border: 1px solid var(--border);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        #res-v2 .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        #res-v2 .brand .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent);
+            flex-shrink: 0;
+        }
+        #res-v2 .brand strong {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+        #res-v2 .brand .muted {
+            font-size: 0.7rem;
+            color: var(--muted);
+            font-weight: 400;
+            margin-top: 2px;
+        }
+        #res-v2 .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        #res-v2 .nav button {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            text-align: left;
+            padding: 10px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        #res-v2 .nav button:hover {
+            background: #edf2f5;
+            color: var(--text);
+        }
+        #res-v2 .nav button.active {
+            color: var(--accent);
+            background: rgba(46, 125, 50, 0.08);
+            box-shadow: inset 3px 0 0 var(--accent);
+        }
+        #res-v2 .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 18px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        #res-v2 .metric {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 18px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        #res-v2 .metric .value {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-top: 4px;
+            color: var(--text);
+        }
+        #res-v2 .muted { color: var(--muted) !important; }
+        #res-v2 .accent { color: var(--accent) !important; }
+        #res-v2 .warn { color: var(--warn) !important; }
+        #res-v2 .danger { color: var(--danger) !important; }
+        #res-v2 .badge {
+            display: inline-flex;
+            gap: 6px;
+            align-items: center;
+            border: 1px solid var(--border);
+            background: var(--side);
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+        #res-v2 .badge.accent {
+            background: rgba(46, 125, 50, 0.08);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        #res-v2 select {
+            background: var(--panel);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            min-height: 40px;
+            appearance: auto;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        #res-v2 select:hover,
+        #res-v2 select:focus {
+            border-color: var(--accent);
+        }
+        #res-v2 select option {
+            background: white;
+        }
+        #res-v2 .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        #res-v2 .controls label {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 0.7rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        #res-v2 .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+        #res-v2 .grid2 {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 16px;
+        }
+        #res-v2 .bar-row {
+            margin-top: 14px;
+        }
+        #res-v2 .bar-row:first-child {
+            margin-top: 0;
+        }
+        #res-v2 .bar-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 4px;
+            font-size: 0.85rem;
+            color: var(--text);
+        }
+        #res-v2 .bar-head strong {
+            font-weight: 600;
+        }
+        #res-v2 .track {
+            height: 6px;
+            background: #e9edf2;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        #res-v2 .fill {
+            display: block;
+            height: 100%;
+            border-radius: 99px;
+            background: var(--accent);
+            transition: width 0.4s ease;
+        }
+        #res-v2 .tab.hidden {
+            display: none;
+        }
+        #res-v2 .chart-label {
+            fill: var(--muted);
+            font-size: 10px;
+            font-weight: 500;
+        }
+        #res-v2 .axis-label {
+            fill: var(--muted);
+            font-size: 11px;
+            font-weight: 600;
+            text-anchor: middle;
+        }
+        #res-v2 .line1 {
+            fill: none;
+            stroke: var(--accent);
+            stroke-width: 2.5;
+        }
+        #res-v2 .line2 {
+            fill: none;
+            stroke: #6aa9ff;
+            stroke-width: 1.5;
+            opacity: 0.5;
+        }
+        #res-v2 .node rect {
+            fill: var(--side);
+            stroke: var(--border);
+            stroke-width: 2;
+            rx: 12;
+        }
+        #res-v2 .node text {
+            fill: var(--text);
+            font-size: 10px;
+            font-weight: 500;
+        }
+        #res-v2 .node .sub {
+            fill: var(--muted);
+            font-size: 9px;
+        }
+        #res-v2 .edge {
+            stroke: #cbd5e1;
+            stroke-width: 3;
+            stroke-linecap: round;
+        }
+        #res-v2 .edge.hot {
+            stroke: var(--accent);
+            stroke-width: 3;
+        }
+        #res-v2 .node {
+            cursor: pointer;
+        }
+        #res-v2 .node:hover rect,
+        #res-v2 .node.selected rect {
+            stroke: var(--accent);
+            stroke-width: 2.5;
+            filter: drop-shadow(0 0 6px rgba(46, 125, 50, 0.2));
+        }
+        #res-v2 .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        #res-v2 .info-box {
+            background: var(--side);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+        #res-v2 .info-box .muted {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        #res-v2 .info-box strong {
+            font-size: 1.2rem;
+            display: block;
+            margin-top: 2px;
+        }
+        #res-v2 .rank {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            width: 100%;
+            background: var(--side);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            text-align: left;
+            margin-top: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        #res-v2 .rank:hover {
+            background: #edf2f5;
+        }
+        #res-v2 .rank .badge {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 2px 10px;
+            border-radius: 99px;
+            font-size: 0.7rem;
+            color: var(--muted);
+        }
+        .sidebar-status .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+        .sidebar-status .row strong {
+            color: var(--text);
+        }
+        .header-wrap {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .header-wrap .title-group .badge {
+            margin-bottom: 6px;
+        }
+        .header-wrap h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--text);
+            margin: 4px 0;
+        }
+        .header-wrap p {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        .context-line {
+            background: var(--side);
+            border-radius: 12px;
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .context-line .dot-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            animation: pulse-dot 2s infinite;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+        @media (max-width: 780px) {
+            #res-v2 .layout { grid-template-columns: 1fr; }
+            #res-v2 .sidebar {
+                position: static;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 12px;
+            }
+            #res-v2 .sidebar .nav {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            #res-v2 .metrics { grid-template-columns: repeat(2, 1fr); }
+            #res-v2 .grid2 { grid-template-columns: 1fr; }
+            .header-wrap {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+        @media (max-width: 500px) {
+            #res-v2 .metrics { grid-template-columns: 1fr; }
+        }
+        #res-v2 .brand .site-name {
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--accent);
+        }
+        #res-v2 .brand .site-name span {
+            font-weight: 300;
+            color: var(--muted);
+        }
+        .legend-topo {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        .legend-topo .item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .legend-topo .line-sample {
+            width: 20px;
+            height: 3px;
+            border-radius: 2px;
+        }
+        .legend-topo .dot-sample {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid;
+        }
+    </style>
+</head>
+<body>
+    <section id="res-v2">
+        <div class="layout">
+            <!-- Слева это — боковая панель навигации и состояния системы -->
+            <aside class="sidebar">
+                <div class="brand">
+                    <span class="dot"></span>
+                    <div>
+                        <div class="site-name">Tavrida<span>Electric</span></div>
+                        <div class="muted" style="font-size:.75rem">Цифровой РЭС · Штормовое</div>
+                    </div>
+                </div>
+                <nav class="nav">
+                    <button type="button" class="active" data-tab="overview">Обзор сети</button>
+                    <button type="button" data-tab="topology">Топология</button>
+                    <button type="button" data-tab="losses">Баланс и потери</button>
+                    <button type="button" data-tab="ranking">Рейтинг</button>
+                </nav>
+                <div class="sidebar-status">
+                    <div class="row"><span>ТП</span><strong id="tpCount">4</strong></div>
+                    <div class="row"><span>Фидеры</span><strong id="feederCount">11</strong></div>
+                    <div class="row"><span>ПУ на связи</span><strong>71 / 74</strong></div>
+                </div>
+            </aside>
+
+            <!-- Правая часть — основной контент -->
+            <main class="content">
+                <div class="header-wrap">
+                    <div class="title-group">
+                        <span class="badge accent">Оперативный режим</span>
+                        <h1>Мониторинг распределительной сети</h1>
+                        <p>Нагрузки, потери, качество напряжения и риск-объекты</p>
+                    </div>
+                    <div class="controls">
+                        <label>
+                            <span class="muted">Подстанция</span>
+                            <select id="tpSelect">
+                                <option value="all">Вся сеть</option>
+                                <option value="tp1458">ТП-1458</option>
+                                <option value="mtp1467">МТП-1467</option>
+                                <option value="ztp921">ЗТП-921</option>
+                                <option value="tp1463">ТП-1463</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span class="muted">Период</span>
+                            <select id="periodSelect">
+                                <option value="now">Текущий режим</option>
+                                <option value="day">24 часа</option>
+                                <option value="week">7 дней</option>
+                                <option value="month">30 дней</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="context-line" id="contextLine">
+                    <span class="dot-indicator"></span>
+                    <span id="contextText">Вся сеть · текущий режим</span>
+                </div>
+
+                <!-- Вкладка Обзор сети -->
+                <section id="overview" class="tab" style="margin-top:16px">
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="muted">Средняя нагрузка</div>
+                            <div id="metricLoad" class="value">—</div>
+                            <div id="loadNote" class="muted" style="font-size:.78rem">текущая мощность</div>
+                        </div>
+                        <div class="metric">
+                            <div class="muted">Энергия за период</div>
+                            <div id="metricEnergy" class="value">—</div>
+                            <div class="muted" style="font-size:.78rem">расчёт по выбранному периоду</div>
+                        </div>
+                        <div class="metric">
+                            <div class="muted">Средний небаланс</div>
+                            <div id="metricLoss" class="value">—</div>
+                            <div id="lossNote" class="muted" style="font-size:.78rem">в пределах нормы</div>
+                        </div>
+                        <div class="metric">
+                            <div class="muted">Риск-объекты</div>
+                            <div id="metricRisk" class="value">—</div>
+                            <div id="riskNote" class="muted" style="font-size:.78rem">низкий уровень</div>
+                        </div>
+                    </div>
+
+                    <div class="grid2" style="margin-top:16px">
+                        <section class="panel">
+                            <div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:12px">
+                                <div>
+                                    <h2 style="margin:0;font-size:1rem;font-weight:600">Нагрузка по ТП</h2>
+                                    <p class="muted" style="margin:4px 0 0;font-size:.82rem">Значения изменяются с фильтрами</p>
+                                </div>
+                                <span class="badge">кВт</span>
+                            </div>
+                            <div id="tpBars"></div>
+                        </section>
+                        <section class="panel">
+                            <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+                                <div>
+                                    <h2 style="margin:0;font-size:1rem;font-weight:600">Профиль нагрузки</h2>
+                                    <p id="chartSubtitle" class="muted" style="margin:4px 0 0;font-size:.82rem">Последние 12 часов</p>
+                                </div>
+                                <span class="badge accent">динамика</span>
+                            </div>
+                            <svg viewBox="0 0 440 240" style="width:100%;margin-top:8px" role="img" aria-label="Динамический график нагрузки">
+                                <!-- Ось Y с подписью "Р, кВт ▲" -->
+                                <text x="-65" y="120" transform="rotate(-90,-65,120)" class="axis-label" text-anchor="middle">Р, кВт ▲</text>
+                                <text x="220" y="230" class="axis-label" text-anchor="middle">Время</text>
+
+                                <!-- Стрелка вверх и подпись в правом верхнем углу графика -->
+                                <g transform="translate(390, 30)">
+                                    <polygon points="0,10 6,0 12,10" fill="var(--accent)" />
+                                    <text x="15" y="-2" class="chart-label" font-size="9" fill="var(--accent)" font-weight="600">Р, кВт*ч</text>
+                                </g>
+
+                                <path id="areaPath" fill="rgba(46,125,50,0.08)"></path>
+                                <path id="mainPath" class="line1"></path>
+                                <path id="basePath" class="line2"></path>
+                                <text x="18" y="210" class="chart-label" id="x1">—</text>
+                                <text x="198" y="210" class="chart-label" id="x2">—</text>
+                                <text x="382" y="210" class="chart-label" id="x3">—</text>
+                                <g id="valueLabels" font-size="8" fill="var(--accent)" font-weight="500"></g>
+                                <line x1="20" y1="40" x2="420" y2="40" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="3,3"/>
+                                <line x1="20" y1="80" x2="420" y2="80" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="3,3"/>
+                                <line x1="20" y1="120" x2="420" y2="120" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="3,3"/>
+                                <line x1="20" y1="160" x2="420" y2="160" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="3,3"/>
+                                <line x1="20" y1="20" x2="20" y2="190" stroke="var(--border-subtle)" stroke-width="1"/>
+                                <line x1="20" y1="190" x2="420" y2="190" stroke="var(--border-subtle)" stroke-width="1"/>
+                            </svg>
+
+                            <!-- Легенда под графиком -->
+                            <div class="legend-topo" style="margin-top:8px;">
+                                <span class="item">
+                                    <span class="line-sample" style="background:var(--accent); height:3px; width:20px; display:inline-block; border-radius:2px;"></span>
+                                    Фактическая нагрузка
+                                </span>
+                                <span class="item">
+                                    <span class="line-sample" style="background:#6aa9ff; height:3px; width:20px; display:inline-block; border-radius:2px;"></span>
+                                    Базовый тренд
+                                </span>
+                                <span class="item">
+                                    <span class="dot-sample" style="border-color:var(--accent); background:transparent; width:12px; height:12px; border:2px solid var(--accent); border-radius:50%; display:inline-block;"></span>
+                                    Точки замера
+                                </span>
+                                <span class="item">
+                                    <span style="color:var(--accent); font-weight:600;">▲</span>
+                                    Рост нагрузки
+                                </span>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="grid2" style="margin-top:16px">
+                        <section class="panel">
+                            <h2 style="margin:0;font-size:1rem;font-weight:600">Фидеры с наибольшим небалансом</h2>
+                            <p class="muted" style="margin:4px 0 0;font-size:.82rem">Фильтруются по выбранной подстанции</p>
+                            <div id="feederBars"></div>
+                        </section>
+                        <section class="panel">
+                            <h2 style="margin:0;font-size:1rem;font-weight:600">Качество напряжения</h2>
+                            <div class="info-grid" style="margin-top:12px">
+                                <div class="info-box"><div class="muted">Точек вне порога</div><strong id="voltagePoints">7</strong></div>
+                                <div class="info-box"><div class="muted">Критичных</div><strong id="criticalPoints" class="danger">2</strong></div>
+                                <div class="info-box"><div class="muted">U min</div><strong id="uMin">211 В</strong></div>
+                                <div class="info-box"><div class="muted">U max</div><strong id="uMax">247 В</strong></div>
+                            </div>
+                        </section>
+                    </div>
+                </section>
+
+                <!-- Вкладка Топология -->
+                <section id="topology" class="tab hidden" style="margin-top:16px">
+                    <div class="grid2">
+                        <section class="panel">
+                            <h2 style="margin:0;font-size:1rem;font-weight:600">Логическая схема сети</h2>
+                            <p class="muted" style="font-size:.82rem;margin-bottom:8px">Нажмите на объект для деталей</p>
+                            <svg viewBox="0 0 720 430" style="width:100%;margin-top:8px" role="img" aria-label="Топология сети">
+                                <!-- линии и узлы — без изменений -->
+                                <line x1="130" y1="95" x2="285" y2="60" class="edge hot"/>
+                                <line x1="130" y1="95" x2="285" y2="115" class="edge"/>
+                                <line x1="130" y1="95" x2="285" y2="170" class="edge"/>
+                                <line x1="130" y1="285" x2="285" y2="245" class="edge"/>
+                                <line x1="130" y1="285" x2="285" y2="300" class="edge"/>
+                                <line x1="130" y1="285" x2="285" y2="355" class="edge hot"/>
+                                <line x1="485" y1="95" x2="625" y2="70" class="edge"/>
+                                <line x1="485" y1="95" x2="625" y2="125" class="edge hot"/>
+                                <line x1="485" y1="290" x2="625" y2="245" class="edge"/>
+                                <line x1="485" y1="290" x2="625" y2="300" class="edge"/>
+                                <line x1="485" y1="290" x2="625" y2="355" class="edge"/>
+                                <g class="node selected" data-node="ТП-1458">
+                                    <rect x="35" y="62" width="185" height="66"/>
+                                    <text x="58" y="91">ТП-1458</text>
+                                    <text x="58" y="113" class="sub">29 потребителей</text>
+                                </g>
+                                <g class="node" data-node="МТП-1467">
+                                    <rect x="35" y="252" width="185" height="66"/>
+                                    <text x="58" y="281">МТП-1467</text>
+                                    <text x="58" y="303" class="sub">27 потребителей</text>
+                                </g>
+                                <g class="node" data-node="ЗТП-921">
+                                    <rect x="390" y="62" width="185" height="66"/>
+                                    <text x="413" y="91">ЗТП-921</text>
+                                    <text x="413" y="113" class="sub">13 потребителей</text>
+                                </g>
+                                <g class="node" data-node="ТП-1463">
+                                    <rect x="390" y="257" width="185" height="66"/>
+                                    <text x="413" y="286">ТП-1463</text>
+                                    <text x="413" y="308" class="sub">5 потребителей</text>
+                                </g>
+                                <g class="node" data-node="L1"><rect x="270" y="38" width="90" height="44"/><text x="302" y="66">L1</text></g>
+                                <g class="node" data-node="L2"><rect x="270" y="93" width="90" height="44"/><text x="302" y="121">L2</text></g>
+                                <g class="node" data-node="L3"><rect x="270" y="148" width="90" height="44"/><text x="302" y="176">L3</text></g>
+                                <g class="node" data-node="L4"><rect x="270" y="223" width="90" height="44"/><text x="302" y="251">L4</text></g>
+                                <g class="node" data-node="L5"><rect x="270" y="278" width="90" height="44"/><text x="302" y="306">L5</text></g>
+                                <g class="node" data-node="L6"><rect x="270" y="333" width="90" height="44"/><text x="302" y="361">L6</text></g>
+                                <g class="node" data-node="L7"><rect x="610" y="48" width="80" height="44"/><text x="637" y="76">L7</text></g>
+                                <g class="node" data-node="L8"><rect x="610" y="103" width="80" height="44"/><text x="637" y="131">L8</text></g>
+                                <g class="node" data-node="L9"><rect x="610" y="223" width="80" height="44"/><text x="637" y="251">L9</text></g>
+                                <g class="node" data-node="L10"><rect x="610" y="278" width="80" height="44"/><text x="631" y="306">L10</text></g>
+                                <g class="node" data-node="L11"><rect x="610" y="333" width="80" height="44"/><text x="631" y="361">L11</text></g>
+                            </svg>
+
+                            <!-- Легенда цветов -->
+                            <div class="legend-topo">
+                                <span class="item">
+                                    <span class="line-sample" style="background:#cbd5e1;"></span>
+                                    Обычное соединение
+                                </span>
+                                <span class="item">
+                                    <span class="line-sample" style="background:var(--accent);"></span>
+                                    Перегруженный / проблемный фидер
+                                </span>
+                                <span class="item">
+                                    <span class="dot-sample" style="border-color:var(--accent); background:transparent;"></span>
+                                    Выбранный объект
+                                </span>
+                                <span class="item">
+                                    <span class="dot-sample" style="border-color:var(--border); background:transparent;"></span>
+                                    Обычный объект
+                                </span>
+                            </div>
+                        </section>
+                        <aside class="panel">
+                            <span class="badge accent">Объект сети</span>
+                            <h2 id="objTitle" style="margin:14px 0 4px;font-size:1.2rem">ТП-1458</h2>
+                            <p id="objSub" class="muted" style="margin:0">ул. Прибрежная · 29 потребителей</p>
+                            <div id="objStats" class="info-grid" style="margin-top:16px"></div>
+                        </aside>
+                    </div>
+                </section>
+
+                <!-- Вкладка Баланс и потери -->
+                <section id="losses" class="tab hidden" style="margin-top:16px">
+                    <div class="metrics">
+                        <div class="metric"><div class="muted">Отпуск</div><div id="lossInput" class="value">—</div></div>
+                        <div class="metric"><div class="muted">Учтено</div><div id="lossAccounted" class="value">—</div></div>
+                        <div class="metric"><div class="muted">Техпотери</div><div id="lossTech" class="value">—</div></div>
+                        <div class="metric"><div class="muted">Не технические потери</div><div id="lossUnknown" class="value danger">—</div></div>
+                    </div>
+                    <div class="panel" style="margin-top:16px">
+                        <h2 style="margin:0;font-size:1rem;font-weight:600">Структура небаланса за выбранный период</h2>
+                        <div id="lossBreakdown" style="margin-top:12px"></div>
+                    </div>
+                </section>
+
+                <!-- Вкладка Рейтинг -->
+                <section id="ranking" class="tab hidden" style="margin-top:16px">
+                    <div class="panel">
+                        <h2 style="margin:0;font-size:1rem;font-weight:600">Рейтинг подозрительности</h2>
+                        <p class="muted" style="font-size:.82rem">Список также зависит от выбранной ТП</p>
+                        <div id="rankList"></div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </section>
+
+    <script>
+        const tps = [
+            { id: 'tp1458', name: 'ТП-1458', address: 'ул. Прибрежная', cons: 29, load: 72.1, loss: 6.8, volt: 4, crit: 1,
+                umin: 214, umax: 247, risk: 3, feeders: [
+                    ['L1', 9.8],
+                    ['L2', 6.1],
+                    ['L3', 4.2]
+                ] },
+            { id: 'mtp1467', name: 'МТП-1467', address: 'ул. Ленина', cons: 27, load: 59.4, loss: 7.6, volt: 1, crit: 0,
+                umin: 218, umax: 244, risk: 2, feeders: [
+                    ['L4', 7.7],
+                    ['L5', 5.8],
+                    ['L6', 15.2]
+                ] },
+            { id: 'ztp921', name: 'ЗТП-921', address: 'ул. Ленина / Морская', cons: 13, load: 41.8, loss: 12.4, volt: 2,
+                crit: 1, umin: 211, umax: 242, risk: 3, feeders: [
+                    ['L7', 8.6],
+                    ['L8', 12.9]
+                ] },
+            { id: 'tp1463', name: 'ТП-1463', address: 'с. Штормовое', cons: 5, load: 13.1, loss: 4.3, volt: 0, crit: 0,
+                umin: 224, umax: 238, risk: 1, feeders: [
+                    ['L9', 4.3],
+                    ['L10', 5.1],
+                    ['L11', 3.5]
+                ] }
+        ];
+
+        const periods = {
+            now: { label: 'текущий режим', hours: 1, loadFactor: 1, lossFactor: 1, energyFactor: 0, chart: '12 часов',
+                ticks: ['04:00', '10:00', '16:00'], profile: [34, 48, 43, 67, 59, 85, 76, 95, 82, 108, 94, 121] },
+            day: { label: '24 часа', hours: 24, loadFactor: .91, lossFactor: 1.04, energyFactor: 21.8, chart: '24 часа',
+                ticks: ['00:00', '12:00', '24:00'], profile: [42, 36, 31, 29, 34, 51, 70, 82, 74, 68, 79, 96] },
+            week: { label: '7 дней', hours: 168, loadFactor: .86, lossFactor: .97, energyFactor: 146.2, chart: '7 дней',
+                ticks: ['Пн', 'Чт', 'Вс'], profile: [68, 72, 61, 79, 83, 75, 88, 92, 81, 76, 85, 90] },
+            month: { label: '30 дней', hours: 720, loadFactor: .82, lossFactor: .93, energyFactor: 606.5,
+                chart: '30 дней', ticks: ['1 день', '15 день', '30 день'], profile: [88, 83, 79, 74, 70, 76, 69, 65, 71,
+                    68, 62, 66
+                ] }
+        };
+
+        const consumers = [
+            { id: 'П-24', tp: 'ztp921', line: 'L8', score: 92, type: 'Юрлицо' },
+            { id: 'П-11', tp: 'tp1458', line: 'L1', score: 81, type: 'Физлицо' },
+            { id: 'П-7', tp: 'mtp1467', line: 'L6', score: 74, type: 'Физлицо' },
+            { id: 'П-18', tp: 'mtp1467', line: 'L4', score: 67, type: 'Юрлицо' },
+            { id: 'П-3', tp: 'tp1463', line: 'L10', score: 58, type: 'Физлицо' }
+        ];
+
+        const obj = {
+            'ТП-1458': ['ул. Прибрежная · 29 потребителей', [
+                ['Нагрузка', '72,1 кВт'],
+                ['Небаланс', '6,8%'],
+                ['U min', '214 В'],
+                ['Риск', '3']
+            ]],
+            'МТП-1467': ['ул. Ленина · 27 потребителей', [
+                ['Нагрузка', '59,4 кВт'],
+                ['Небаланс', '7,6%'],
+                ['U min', '218 В'],
+                ['Риск', '2']
+            ]],
+            'ЗТП-921': ['ул. Ленина / Морская · 13 потребителей', [
+                ['Нагрузка', '41,8 кВт'],
+                ['Небаланс', '12,4%'],
+                ['U min', '211 В'],
+                ['Риск', '3']
+            ]],
+            'ТП-1463': ['5 потребителей', [
+                ['Нагрузка', '13,1 кВт'],
+                ['Небаланс', '4,3%'],
+                ['U min', '224 В'],
+                ['Риск', '1']
+            ]],
+            'L1': ['ТП-1458 · 15 потребителей', [
+                ['Нагрузка', '35,4 кВт'],
+                ['Небаланс', '9,8%'],
+                ['U min', '214 В'],
+                ['Несимметрия', '22,8%']
+            ]],
+            'L6': ['МТП-1467 · 8 потребителей', [
+                ['Нагрузка', '16,5 кВт'],
+                ['Небаланс', '15,2%'],
+                ['U min', '218 В'],
+                ['Несимметрия', '14,7%']
+            ]]
+        };
+
+        let state = { tp: 'all', period: 'now' };
+
+        const fmt = (v, d = 1) => v.toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+        function selectedTPs() {
+            return state.tp === 'all' ? tps : tps.filter(x => x.id === state.tp);
+        }
+
+        function showTab(id) {
+            document.querySelectorAll('#res-v2 .tab').forEach(x => x.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            document.querySelectorAll('#res-v2 .nav button').forEach(x => {
+                x.classList.toggle('active', x.dataset.tab === id);
+            });
+        }
+
+        function makePath(vals) {
+            const min = Math.min(...vals);
+            const max = Math.max(...vals);
+            const w = 400,
+                h = 150,
+                left = 20,
+                top = 20;
+            return vals.map((v, i) => {
+                const x = left + i * (w / (vals.length - 1));
+                const y = top + (max - v) / (max - min || 1) * h;
+                return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+            }).join(' ');
+        }
+
+        function render() {
+            const set = selectedTPs();
+            const p = periods[state.period];
+            const baseLoad = set.reduce((a, b) => a + b.load, 0);
+            const load = baseLoad * p.loadFactor;
+            const loss = set.reduce((a, b) => a + b.loss * b.load, 0) / baseLoad * p.lossFactor;
+            const energy = state.period === 'now' ? null : baseLoad * p.energyFactor;
+            const risk = set.reduce((a, b) => a + b.risk, 0);
+            const volts = set.reduce((a, b) => a + b.volt, 0);
+            const crit = set.reduce((a, b) => a + b.crit, 0);
+
+            document.getElementById('metricLoad').textContent = fmt(load) + ' кВт';
+            document.getElementById('metricEnergy').textContent = energy === null ? '—' : fmt(energy / 1000, 2) + ' МВт·ч';
+            document.getElementById('metricLoss').textContent = fmt(loss) + '%';
+            document.getElementById('metricRisk').textContent = risk;
+            document.getElementById('loadNote').textContent = state.period === 'now' ? 'текущая мощность' :
+                'средняя мощность за период';
+            document.getElementById('lossNote').textContent = loss > 7 ? 'выше рабочего ориентира' : 'в пределах нормы';
+            document.getElementById('lossNote').className = 'muted' + (loss > 7 ? ' warn' : '');
+            document.getElementById('riskNote').textContent = risk > 4 ? 'высокий уровень' : 'низкий уровень';
+            document.getElementById('riskNote').className = 'muted' + (risk > 4 ? ' danger' : '');
+            document.getElementById('contextText').textContent = (state.tp === 'all' ? 'Вся сеть' : set[0].name) + ' · ' + p
+                .label;
+
+            document.getElementById('voltagePoints').textContent = volts;
+            document.getElementById('criticalPoints').textContent = crit;
+            document.getElementById('uMin').textContent = Math.min(...set.map(x => x.umin)) + ' В';
+            document.getElementById('uMax').textContent = Math.max(...set.map(x => x.umax)) + ' В';
+
+            const max = Math.max(...set.map(x => x.load * p.loadFactor));
+            document.getElementById('tpBars').innerHTML = set.map(x => `
+              <div class="bar-row">
+                <div class="bar-head">
+                  <span>${x.name}</span>
+                  <strong>${fmt(x.load * p.loadFactor)} кВт</strong>
+                </div>
+                <div class="track">
+                  <span class="fill" style="width:${max ? (x.load * p.loadFactor / max * 100) : 0}%"></span>
+                </div>
+                <div class="muted" style="font-size:.75rem;margin-top:5px">
+                  ${x.cons} потребителей · небаланс ${fmt(x.loss * p.lossFactor)}%
+                </div>
+              </div>
+            `).join('');
+
+            const fs = set
+                .flatMap(x => x.feeders.map(f => ({ tp: x.name, name: f[0], loss: f[1] * p.lossFactor })))
+                .sort((a, b) => b.loss - a.loss)
+                .slice(0, 5);
+            const fm = Math.max(...fs.map(x => x.loss));
+            document.getElementById('feederBars').innerHTML = fs.map(x => `
+              <div class="bar-row">
+                <div class="bar-head">
+                  <span>${x.name} <small class="muted">${state.tp === 'all' ? '· ' + x.tp : ''}</small></span>
+                  <strong>${fmt(x.loss)}%</strong>
+                </div>
+                <div class="track">
+                  <span class="fill" style="width:${fm ? (x.loss / fm * 100) : 0}%"></span>
+                </div>
+              </div>
+            `).join('');
+
+            const prof = p.profile.map(v => v * (baseLoad / 186.4) * p.loadFactor);
+            const base = prof.map((v, i) => v * (0.78 + 0.025 * i));
+            const main = makePath(prof);
+            const baseline = makePath(base);
+            document.getElementById('mainPath').setAttribute('d', main);
+            document.getElementById('basePath').setAttribute('d', baseline);
+            document.getElementById('areaPath').setAttribute('d', main + ' L420 180 L20 180 Z');
+            document.getElementById('chartSubtitle').textContent = 'Период: ' + p.chart;
+            document.getElementById('x1').textContent = p.ticks[0];
+            document.getElementById('x2').textContent = p.ticks[1];
+            document.getElementById('x3').textContent = p.ticks[2];
+
+            // Числовые метки на графике
+            const labelsGroup = document.getElementById('valueLabels');
+            const minVal = Math.min(...prof);
+            const maxVal = Math.max(...prof);
+            const w = 400,
+                h = 150,
+                left = 20,
+                top = 20;
+            const labelElements = prof.map((v, i) => {
+                const x = left + i * (w / (prof.length - 1));
+                const y = top + (maxVal - v) / (maxVal - minVal || 1) * h - 12;
+                return `<text x="${x}" y="${y}" text-anchor="middle" font-size="8" fill="var(--accent)" font-weight="500">${v.toFixed(1)}</text>`;
+            }).join('');
+            labelsGroup.innerHTML = labelElements;
+
+            const input = energy === null ? baseLoad : energy;
+            const accounted = input * (1 - loss / 100);
+            const tech = loss * 0.52;
+            const unknown = loss * 0.38;
+            const data = loss - tech - unknown;
+            document.getElementById('lossInput').textContent = energy === null ? fmt(input) + ' кВт' : fmt(input / 1000, 2) +
+                ' МВт·ч';
+            document.getElementById('lossAccounted').textContent = energy === null ? fmt(accounted) + ' кВт' : fmt(accounted /
+                1000, 2) + ' МВт·ч';
+            document.getElementById('lossTech').textContent = fmt(tech) + '%';
+            document.getElementById('lossUnknown').textContent = fmt(unknown) + '%';
+
+            const parts = [
+                ['Технические потери', tech],
+                ['Погрешность данных', data],
+                ['Необъяснённый остаток', unknown]
+            ];
+            const pm = Math.max(...parts.map(x => x[1]));
+            document.getElementById('lossBreakdown').innerHTML = parts.map(x => `
+              <div class="bar-row">
+                <div class="bar-head">
+                  <span>${x[0]}</span>
+                  <strong>${fmt(x[1])}%</strong>
+                </div>
+                <div class="track">
+                  <span class="fill" style="width:${pm ? (x[1] / pm * 100) : 0}%"></span>
+                </div>
+              </div>
+            `).join('');
+
+            const rs = consumers
+                .filter(c => state.tp === 'all' || c.tp === state.tp)
+                .sort((a, b) => b.score - a.score);
+            document.getElementById('rankList').innerHTML = rs.length ?
+                rs.map((c, i) => `
+              <button class="rank" type="button">
+                <span class="badge">${i+1}</span>
+                <span style="flex:1">
+                  <strong>${c.id}</strong>
+                  <span class="muted" style="display:block;font-size:.78rem">${c.line} · ${c.type}</span>
+                </span>
+                <strong>${c.score}/100</strong>
+              </button>
+            `).join('') :
+                '<p class="muted">Для выбранной ТП кандидаты не выявлены.</p>';
+        }
+
+        document.querySelectorAll('#res-v2 .nav button').forEach(b => {
+            b.addEventListener('click', () => showTab(b.dataset.tab));
+        });
+
+        document.getElementById('tpSelect').addEventListener('change', e => {
+            state.tp = e.target.value;
+            render();
+        });
+        document.getElementById('periodSelect').addEventListener('change', e => {
+            state.period = e.target.value;
+            render();
+        });
+
+        document.querySelectorAll('#res-v2 .node').forEach(n => {
+            n.addEventListener('click', () => {
+                document.querySelectorAll('#res-v2 .node').forEach(x => x.classList.remove('selected'));
+                n.classList.add('selected');
+                const name = n.dataset.node;
+                const d = obj[name] || [
+                    name + ' · объект сети', [
+                        ['Нагрузка', '—'],
+                        ['Небаланс', '—'],
+                        ['U min', '—'],
+                        ['Риск', '—']
+                    ]
+                ];
+                document.getElementById('objTitle').textContent = name;
+                document.getElementById('objSub').textContent = d[0];
+                document.getElementById('objStats').innerHTML = d[1].map(x => `
+                  <div class="info-box">
+                    <div class="muted">${x[0]}</div>
+                    <strong>${x[1]}</strong>
+                  </div>
+                `).join('');
+            });
+        });
+
+        document.getElementById('objStats').innerHTML = obj['ТП-1458'][1].map(x => `
+          <div class="info-box">
+            <div class="muted">${x[0]}</div>
+            <strong>${x[1]}</strong>
+          </div>
+        `).join('');
+
+        render();
+    </script>
+</body>
+</html>

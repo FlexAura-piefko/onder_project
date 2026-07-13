@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Энергокабинет потребителя</title>
+  <style>
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,Arial,sans-serif;
+      background:#edf2f5;
+      color:#1e2a36;
+    }
+    button,select,input,textarea{font:inherit;color:inherit}
+
+    #consumer-app{
+      --bg-primary:#ffffff;
+      --bg-secondary:#f8fafc;
+      --bg-card:#ffffff;
+      --bg-card-hover:#f1f5f9;
+      --border-subtle:#dce3ea;
+      --border-glow:rgba(46,125,50,0.2);
+      --text-primary:#1e2a36;
+      --text-secondary:#4a5a6a;
+      --text-muted:#7a8a9a;
+      --accent:#2e7d32;
+      --accent-dim:rgba(46,125,50,0.10);
+      --blue:#2e7d32;
+      --violet:#6a4c93;
+      --warn:#e6a020;
+      --danger:#c62828;
+      --good:#2e7d32;
+      --radius:16px;
+      --shadow-card:0 4px 12px rgba(0,0,0,0.06);
+      --transition:0.25s ease;
+      min-height:100vh;
+      color:var(--text-primary);
+      background:var(--bg-primary);
+    }
+    #consumer-app *{box-sizing:border-box;color:inherit}
+    .layout{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:100vh}
+    .sidebar{background:var(--bg-secondary);border-right:1px solid var(--border-subtle);padding:16px}
+    .content{padding:20px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+    .nav{display:flex;flex-direction:column;gap:6px;margin-top:24px}
+    .nav button{border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:12px;color:var(--text-secondary);cursor:pointer;transition:var(--transition)}
+    .nav button:hover{background:var(--bg-card-hover);color:var(--text-primary)}
+    .nav button.active{background:var(--accent-dim);box-shadow:inset 3px 0 0 var(--accent);color:var(--accent)}
+    .panel{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-card)}
+    .metric{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow-card)}
+    .value{font-size:1.45rem;font-weight:600;margin-top:6px}
+    .muted{color:var(--text-muted)!important}
+    .accent{color:var(--accent)!important}
+    .danger{color:var(--danger)!important}
+    .warn{color:var(--warn)!important}
+    .good{color:var(--good)!important}
+    .badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-subtle);background:var(--bg-secondary);padding:5px 9px;border-radius:999px;font-size:.76rem;color:var(--text-secondary)}
+    .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+    .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    select,input,textarea{background:var(--bg-secondary);color:var(--text-primary);border:1px solid var(--border-subtle);border-radius:11px;padding:10px 12px;width:100%}
+    select option{background:var(--bg-secondary);color:var(--text-primary)}
+    .primary{background:var(--accent);color:#fff!important;border:0;border-radius:11px;padding:10px 14px;font-weight:600;cursor:pointer}
+    .ghost{background:var(--bg-secondary);border:1px solid var(--border-subtle);border-radius:11px;padding:9px 12px;cursor:pointer;color:var(--text-primary)}
+    .tab.hidden{display:none}
+    .track{height:10px;background:var(--bg-secondary);border:1px solid var(--border-subtle);border-radius:999px;overflow:hidden}
+    .fill{display:block;height:100%;border-radius:999px;background:var(--accent);transition:width .35s}
+    .bar-row{margin-top:14px}.bar-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:7px}
+    .line1{fill:none;stroke:var(--accent);stroke-width:3}
+    .line2{fill:none;stroke:var(--blue);stroke-width:2.5;opacity:0.6}
+    .chart-label{fill:var(--text-muted);font-size:11px}
+    .axis-label{fill:var(--text-muted);font-size:11px;font-weight:600;text-anchor:middle}
+    .info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .info-box{background:var(--bg-secondary);border:1px solid var(--border-subtle);border-radius:12px;padding:12px}
+    .service-card{border:1px solid var(--border-subtle);background:var(--bg-secondary);border-radius:14px;padding:14px;cursor:pointer;transition:var(--transition)}
+    .service-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+    .service-icon{width:38px;height:38px;border-radius:12px;background:var(--accent-dim);display:grid;place-items:center;color:var(--accent);font-weight:700}
+    .alert{border:1px solid var(--border-subtle);background:var(--bg-secondary);border-radius:13px;padding:13px}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:grid;place-items:center;padding:20px;z-index:30}
+    .modal.hidden{display:none}
+    .modal-card{width:min(760px,100%);max-height:88vh;overflow:auto;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:20px;padding:18px;box-shadow:var(--shadow-card)}
+    table{width:100%;border-collapse:collapse} th,td{padding:10px 8px;border-bottom:1px solid var(--border-subtle);text-align:left} th{color:var(--text-muted);font-weight:500}
+    .donut-wrap{display:grid;place-items:center;position:relative}.donut-center{position:absolute;text-align:center}
+    .switch-row{display:flex;gap:8px;flex-wrap:wrap}.switch-row button.active{background:var(--accent);color:#fff!important}
+    .quick-action{width:100%;margin-top:8px}
+    .legend-graph {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+    .legend-graph .item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-graph .line-sample {
+      width: 20px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .legend-graph .dot-sample {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid;
+      display: inline-block;
+    }
+    @media(max-width:820px){
+      .layout{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--border-subtle)}
+      .nav{flex-direction:row;overflow:auto}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .grid2,.grid3,.grid4{grid-template-columns:1fr}.content{padding:14px}
+    }
+  </style>
+</head>
+<body>
+<section id="consumer-app">
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="dot"></span>
+        <div>
+          <strong>Энергокабинет</strong>
+          <div class="muted" style="font-size:.75rem">Лицевой счёт 41200124</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="active" data-tab="overview">Главная</button>
+        <button data-tab="consumption">Потребление</button>
+        <button data-tab="payments">Счёт и оплата</button>
+        <button data-tab="meter">Прибор учёта</button>
+        <button data-tab="quality">Электроснабжение</button>
+        <button data-tab="services">Услуги</button>
+        <button data-tab="requests">Обращения</button>
+        <button data-tab="documents">Документы</button>
+      </nav>
+
+      <div class="panel" style="margin-top:24px">
+        <div class="muted" style="font-size:.8rem">Режим кабинета</div>
+        <div class="switch-row" style="margin-top:10px">
+          <button id="personMode" class="ghost active" type="button">Физлицо</button>
+          <button id="businessMode" class="ghost" type="button">Юрлицо</button>
+        </div>
+        <button id="quickPay" class="primary quick-action" type="button">Оплатить 2 430 ₽</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+        <div>
+          <span class="badge">● Прибор учёта на связи</span>
+          <h1 id="consumerGreeting" style="margin:12px 0 4px;font-size:1.65rem">Здравствуйте, Иванова Наталья</h1>
+          <p id="consumerObjectMeta" class="muted" style="margin:0">ул. Прибрежная, 7 · ТП-1458 · фидер L1</p>
+        </div>
+        <label style="min-width:230px">
+          <span class="muted" style="display:block;font-size:.75rem;margin-bottom:4px">Объект</span>
+          <select id="objectSelect">
+            <option value="home">Дом · ул. Прибрежная, 7</option>
+            <option value="shop">Магазин · ул. Морская, 4</option>
+            <option value="warehouse">Склад · ул. Степная, 12</option>
+          </select>
+        </label>
+      </header>
+
+      <section id="overview" class="tab" style="margin-top:16px">
+        <div class="metrics">
+          <div class="metric"><div class="muted">К оплате</div><div id="mDue" class="value">2 430 ₽</div><div class="warn" style="font-size:.78rem">до 15 июля</div></div>
+          <div class="metric"><div class="muted">Прогноз на месяц</div><div id="mForecast" class="value">3 180 ₽</div><div class="muted" style="font-size:.78rem">от 2 900 до 3 400 ₽</div></div>
+          <div class="metric"><div class="muted">Потреблено</div><div id="mEnergy" class="value">512 кВтч</div><div class="warn" style="font-size:.78rem">+14% к июню</div></div>
+          <div class="metric"><div class="muted">Состояние сети</div><div id="mStatus" class="value good">Стабильно</div><div class="muted" style="font-size:.78rem">228 В · отключений нет</div></div>
+        </div>
+
+        <div class="grid2" style="margin-top:16px">
+          <section class="panel">
+            <div style="display:flex;justify-content:space-between;gap:10px">
+              <div><h2 style="margin:0;font-size:1rem">Потребление и прогноз</h2><p class="muted" style="font-size:.82rem;margin:4px 0 0">Текущий месяц</p></div>
+              <select id="chartPeriod" style="width:auto"><option value="month">Месяц</option><option value="week">Неделя</option><option value="day">Сутки</option></select>
+            </div>
+            <svg viewBox="0 0 520 250" style="width:100%;margin-top:12px">
+              <text x="-70" y="125" transform="rotate(-90,-70,125)" class="axis-label">Потребление, кВт*ч ▲</text>
+              <text x="260" y="235" class="axis-label">Период</text>
+
+              <!-- Стрелка вверх и подпись в правом верхнем углу графика -->
+              <g transform="translate(480, 30)">
+                <polygon points="0,10 6,0 12,10" fill="var(--accent)" />
+                <text x="-5" y="-2" class="chart-label" font-size="9" fill="var(--accent)" font-weight="600">Р, кВт*ч ▲</text>
+              </g>
+
+              <path id="usagePath" class="line1"></path>
+              <path id="forecastPath" class="line2"></path>
+              <g id="usageLabels"></g>
+              <g id="valueLabels" font-size="8" fill="var(--accent)" font-weight="500"></g>
+              <line x1="25" y1="40" x2="480" y2="40" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="3,3"/>
+              <line x1="25" y1="80" x2="480" y2="80" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="3,3"/>
+              <line x1="25" y1="120" x2="480" y2="120" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="3,3"/>
+              <line x1="25" y1="160" x2="480" y2="160" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="3,3"/>
+            </svg>
+
+            <div class="legend-graph">
+              <span class="item">
+                <span class="line-sample" style="background:var(--accent);"></span>
+                Фактическое потребление, кВт*ч
+              </span>
+              <span class="item">
+                <span class="line-sample" style="background:var(--blue);"></span>
+                Прогноз, кВт*ч
+              </span>
+              <span class="item">
+                <span class="dot-sample" style="border-color:var(--accent);"></span>
+                Точки замера, кВт*ч
+              </span>
+              <span class="item">
+                <span style="color:var(--accent); font-weight:600;">▲</span>
+                Рост потребления
+              </span>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2 style="margin:0;font-size:1rem">Почему изменился счёт</h2>
+            <div id="reasonBars"></div>
+            <div class="alert" style="margin-top:14px">
+              <strong>Рекомендация</strong>
+              <p class="muted" style="margin:6px 0 0">Снижение вечерней нагрузки на 10% может уменьшить прогноз примерно на 200 ₽.</p>
+            </div>
+          </section>
+        </div>
+
+        <div class="grid3" style="margin-top:16px">
+          <section class="panel">
+            <h2 style="margin:0;font-size:1rem">Прибор учёта</h2>
+            <div class="info-grid" style="margin-top:12px">
+              <div class="info-box"><div class="muted">Статус</div><strong id="overviewMeterStatus" class="good">На связи</strong></div>
+              <div class="info-box"><div class="muted">Последние данные</div><strong id="overviewMeterUpdate">5 мин назад</strong></div>
+              <div class="info-box"><div class="muted">Показания</div><strong id="overviewMeterReading">18 462,8 кВтч</strong></div>
+              <div class="info-box"><div class="muted">Поверка</div><strong id="overviewMeterCheck">до 03.2030</strong></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2 style="margin:0;font-size:1rem">Лимит расходов</h2>
+            <div class="bar-row"><div class="bar-head"><span>Использовано</span><strong id="budgetPercent">81%</strong></div><div class="track"><span id="budgetFill" class="fill" style="width:81%"></span></div></div>
+            <div class="info-grid" style="margin-top:12px">
+              <div class="info-box"><div class="muted">Лимит</div><strong>3 000 ₽</strong></div>
+              <div class="info-box"><div class="muted">Прогноз</div><strong class="warn">3 180 ₽</strong></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2 style="margin:0;font-size:1rem">Быстрые действия</h2>
+            <button class="ghost quick-action" data-open-service="payment">Оплатить электроэнергию</button>
+            <button class="ghost quick-action" data-open-service="request">Создать обращение</button>
+            <button class="ghost quick-action" data-tab-jump="services">Все услуги</button>
+          </section>
+        </div>
+      </section>
+
+      <section id="consumption" class="tab hidden" style="margin-top:16px">
+        <div class="grid2">
+          <section class="panel">
+            <h2 style="margin:0;font-size:1rem">Анализ потребления, кВт*ч</h2>
+            <div class="switch-row" style="margin-top:12px">
+              <button class="ghost usage-switch active" data-range="day">Сутки</button>
+              <button class="ghost usage-switch" data-range="week">Неделя</button>
+              <button class="ghost usage-switch" data-range="month">Месяц</button>
+              <button class="ghost usage-switch" data-range="year">Год</button>
+            </div>
+            <svg viewBox="0 0 520 260" style="width:100%;margin-top:12px">
+              <text x="-70" y="130" transform="rotate(-90,-70,130)" class="axis-label">Потребление, кВтч ▲</text>
+              <text x="260" y="245" class="axis-label">Период</text>
+              <path id="detailUsagePath" class="line1"></path>
+              <g id="detailLabels"></g>
+              <g id="detailValueLabels" font-size="8" fill="var(--accent)" font-weight="500"></g>
+              <line x1="25" y1="40" x2="480" y2="40" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="3,3"/>
+              <line x1="25" y1="80" x2="480" y2="80" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="3,3"/>
+              <line x1="25" y1="120" x2="480" y2="120" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="3,3"/>
+              <line x1="25" y1="160" x2="480" y2="160" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="3,3"/>
+            </svg>
+          </section>
+          <aside class="panel">
+            <h2 style="margin:0;font-size:1rem">Ключевые показатели</h2>
+            <div id="usageStats" class="grid2" style="margin-top:12px"></div>
+            <div class="alert" style="margin-top:14px"><strong>Самый затратный период</strong><p class="muted" style="margin:5px 0 0">18:00–22:00 · 31% суточного потребления</p></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="payments" class="tab hidden" style="margin-top:16px">
+        <div class="grid2">
+          <section class="panel">
+            <h2 style="margin:0;font-size:1rem">Счёт и оплата</h2>
+            <div class="metrics" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px">
+              <div class="metric"><div class="muted">Начислено</div><div class="value">2 430 ₽</div></div>
+              <div class="metric"><div class="muted">Оплачено</div><div class="value">0 ₽</div></div>
+              <div class="metric"><div class="muted">Срок оплаты</div><div class="value">15 июля</div></div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+              <button id="payFull" class="primary">Оплатить полностью</button>
+              <button id="payOther" class="ghost">Другая сумма</button>
+              <button id="autoPay" class="ghost">Настроить автоплатёж</button>
+            </div>
+            <p id="paymentFeedback" class="muted" aria-live="polite"></p>
+          </section>
+          <aside class="panel">
+            <h2 style="margin:0;font-size:1rem">История</h2>
+            <table style="margin-top:10px">
+              <thead><tr><th>Период</th><th>Начислено</th><th>Оплачено</th></tr></thead>
+              <tbody>
+                <tr><td>Июнь</td><td>2 780 ₽</td><td class="good">2 780 ₽</td></tr>
+                <tr><td>Май</td><td>2 460 ₽</td><td class="good">2 460 ₽</td></tr>
+                <tr><td>Апрель</td><td>2 210 ₽</td><td class="good">2 210 ₽</td></tr>
+              </tbody>
+            </table>
+          </aside>
+        </div>
+      </section>
+
+      <section id="meter" class="tab hidden" style="margin-top:16px">
+        <div class="grid2">
+          <section class="panel">
+            <h2 id="meterTitle" style="margin:0;font-size:1rem">Прибор учёта № 1458732</h2>
+            <div class="grid3" style="margin-top:14px">
+              <div class="info-box"><div class="muted">Статус</div><strong id="meterStatus" class="good">На связи</strong></div>
+              <div class="info-box"><div class="muted">Текущие показания</div><strong id="meterReading">18 462,8 кВтч</strong></div>
+              <div class="info-box"><div class="muted">Последнее обновление</div><strong id="meterUpdated">14:25</strong></div>
+              <div class="info-box"><div class="muted">Дата установки</div><strong id="meterInstalled">12.03.2024</strong></div>
+              <div class="info-box"><div class="muted">Следующая поверка</div><strong id="meterCheck">03.2030</strong></div>
+              <div class="info-box"><div class="muted">Ошибки</div><strong id="meterErrors" class="good">Не выявлены</strong></div>
+            </div>
+          </section>
+          <aside class="panel">
+            <h2 style="margin:0;font-size:1rem">Действия с ПУ</h2>
+            <button class="service-card" data-service="meterReplace" style="width:100%;text-align:left;margin-top:12px">
+              <strong>Запросить замену прибора</strong>
+              <p class="muted" style="margin:5px 0 0">Окончание срока поверки или выход из строя</p>
+            </button>
+            <button class="service-card" data-service="meterProblem" style="width:100%;text-align:left;margin-top:10px">
+              <strong>Сообщить о неисправности</strong>
+              <p class="muted" style="margin:5px 0 0">Нет данных, ошибка или повреждение</p>
+            </button>
+          </aside>
+        </div>
+      </section>
+
+      <section id="quality" class="tab hidden" style="margin-top:16px">
+        <div class="metrics">
+          <div class="metric"><div class="muted">Напряжение</div><div id="qualityVoltage" class="value">228 В</div><div id="qualityVoltageNote" class="good" style="font-size:.78rem">в норме</div></div>
+          <div class="metric"><div class="muted">Отключения за месяц</div><div id="qualityOutages" class="value">1</div><div id="qualityOutageDuration" class="muted" style="font-size:.78rem">12 минут</div></div>
+          <div class="metric"><div class="muted">Последнее событие</div><div id="qualityLastEvent" class="value">7 июля</div><div id="qualityLastEventNote" class="muted" style="font-size:.78rem">плановые работы</div></div>
+          <div class="metric"><div class="muted">Текущий статус</div><div id="qualityCurrentStatus" class="value good">Стабильно</div></div>
+        </div>
+        <div class="grid2" style="margin-top:16px">
+          <section class="panel"><h2 style="margin:0;font-size:1rem">История событий</h2><div class="alert" style="margin-top:12px"><strong>7 июля · отключение 12 минут</strong><p class="muted" style="margin:5px 0 0">Причина: плановые работы на линии L1.</p></div><div class="alert" style="margin-top:10px"><strong>2 июля · отклонение напряжения</strong><p class="muted" style="margin:5px 0 0">Минимум 214 В, восстановлено автоматически.</p></div></section>
+          <aside class="panel"><h2 style="margin:0;font-size:1rem">Сообщить о проблеме</h2><button class="primary" data-service="lineFault" style="margin-top:12px;width:100%">Поломка или повреждение на линии</button><button class="ghost" data-service="voltageIssue" style="margin-top:10px;width:100%">Низкое или нестабильное напряжение</button></aside>
+        </div>
+      </section>
+
+      <section id="services" class="tab hidden" style="margin-top:16px">
+        <div class="panel">
+          <h2 style="margin:0;font-size:1rem">Цифровые услуги</h2>
+          <p class="muted" style="font-size:.82rem">Заявки направляются в ответственную организацию автоматически.</p>
+          <div class="grid3" style="margin-top:14px">
+            <button class="service-card" data-service="newConnection"><div class="service-icon">ТП</div><h3>Новое технологическое присоединение</h3><p class="muted">Подать заявку на подключение нового объекта.</p></button>
+            <button class="service-card" data-service="increasePower"><div class="service-icon">↑</div><h3>Увеличить максимальную мощность</h3><p class="muted">Изменить предельную мощность существующего объекта.</p></button>
+            <button class="service-card" data-service="meterReplace"><div class="service-icon">ПУ</div><h3>Замена прибора учёта</h3><p class="muted">Поверка истекла или прибор вышел из строя.</p></button>
+            <button class="service-card" data-service="lineFault"><div class="service-icon">!</div><h3>Поломка на линии</h3><p class="muted">Сообщить о повреждении линии, опоры или провода.</p></button>
+            <button class="service-card" data-service="billingIssue"><div class="service-icon">₽</div><h3>Вопрос по начислению</h3><p class="muted">Передать обращение в энергосбытовую компанию.</p></button>
+            <button class="service-card" data-service="certificate"><div class="service-icon">PDF</div><h3>Справки и документы</h3><p class="muted">Акт сверки, справка об отсутствии долга, квитанции.</p></button>
+          </div>
+        </div>
+      </section>
+
+      <section id="requests" class="tab hidden" style="margin-top:16px">
+        <div class="grid2">
+          <section class="panel">
+            <h2 style="margin:0;font-size:1rem">Мои обращения</h2>
+            <div id="requestList" style="margin-top:12px">
+              <div class="alert"><strong>№ 2481 · нестабильное напряжение</strong><p class="muted" style="margin:5px 0 0">Сетевая компания · в работе · срок до 14 июля</p></div>
+              <div class="alert" style="margin-top:10px"><strong>№ 2364 · платёж не отражён</strong><p class="muted" style="margin:5px 0 0">Энергосбыт · выполнено</p></div>
+            </div>
+          </section>
+          <aside class="panel">
+            <h2 style="margin:0;font-size:1rem">Новое обращение</h2>
+            <label style="display:block;margin-top:12px"><span class="muted" style="font-size:.78rem">Тема</span><select id="requestType"><option>Вопрос по начислению</option><option>Платёж не зачислен</option><option>Проблема с напряжением</option><option>Отключение</option><option>Проблема с прибором учёта</option></select></label>
+            <label style="display:block;margin-top:10px"><span class="muted" style="font-size:.78rem">Описание</span><textarea id="requestText" rows="5" placeholder="Опишите проблему"></textarea></label>
+            <button id="sendRequest" class="primary" style="margin-top:10px">Отправить</button>
+            <p id="requestFeedback" class="muted" aria-live="polite"></p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="documents" class="tab hidden" style="margin-top:16px">
+        <div class="panel"><h2 style="margin:0;font-size:1rem">Документы</h2><div class="grid3" style="margin-top:14px"><div class="service-card"><strong>Квитанция за июнь</strong><p class="muted">PDF · 248 КБ</p><button class="ghost">Открыть</button></div><div class="service-card"><strong>Чек об оплате</strong><p class="muted">PDF · 112 КБ</p><button class="ghost">Открыть</button></div><div class="service-card business-only"><strong>Акт сверки</strong><p class="muted">Доступно для юридического лица</p><button class="ghost">Сформировать</button></div></div></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="serviceModal" class="modal hidden">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+        <div><span class="badge">Цифровая услуга</span><h2 id="serviceTitle" style="margin:12px 0 4px">Услуга</h2><p id="serviceReceiver" class="muted" style="margin:0">Получатель: сетевая компания</p></div>
+        <button id="closeModal" class="ghost">Закрыть</button>
+      </div>
+      <div id="serviceFields" style="margin-top:16px"></div>
+      <button id="submitService" class="primary" style="margin-top:14px">Отправить заявку</button>
+      <p id="serviceFeedback" class="muted" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div id="paymentModal" class="modal hidden">
+    <div class="modal-card" style="max-width:520px">
+      <div style="display:flex;justify-content:space-between"><div><span class="badge">Оплата</span><h2 style="margin:12px 0 4px">Оплата электроэнергии</h2></div><button id="closePayment" class="ghost">Закрыть</button></div>
+      <label style="display:block;margin-top:14px"><span class="muted" style="font-size:.78rem">Сумма</span><input id="paymentAmount" type="number" value="2430"></label>
+      <label style="display:block;margin-top:10px"><span class="muted" style="font-size:.78rem">Способ оплаты</span><select><option>СБП</option><option>Банковская карта</option><option>QR-код</option></select></label>
+      <button id="confirmPayment" class="primary" style="margin-top:14px;width:100%">Подтвердить оплату</button>
+      <p id="paymentModalFeedback" class="muted" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<script src="assets/js/api.js"></script>
+<script src="assets/js/app_consumer.js"></script>
+</body>
+</html>

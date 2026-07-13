@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Цифровой энергосбыт — личный кабинет</title>
+  <style>
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,Arial,sans-serif;
+      background:#edf2f5;
+      color:#1e2a36;
+    }
+    button,select,input,textarea{font:inherit;color:inherit}
+
+    #sales-desk{
+      --bg-primary:#ffffff;
+      --bg-secondary:#f8fafc;
+      --bg-card:#ffffff;
+      --bg-card-hover:#f1f5f9;
+      --border-subtle:#dce3ea;
+      --border-glow:rgba(46,125,50,0.2);
+      --text-primary:#1e2a36;
+      --text-secondary:#4a5a6a;
+      --text-muted:#7a8a9a;
+      --accent:#2e7d32;
+      --accent-dim:rgba(46,125,50,0.10);
+      --blue:#2e7d32;
+      --violet:#6a4c93;
+      --warn:#e6a020;
+      --danger:#c62828;
+      --good:#2e7d32;
+      --radius:16px;
+      --shadow-card:0 4px 12px rgba(0,0,0,0.06);
+      --transition:0.25s ease;
+      min-height:100vh;
+      color:var(--text-primary);
+      background:var(--bg-primary);
+    }
+    #sales-desk *{box-sizing:border-box;color:inherit}
+    #sales-desk .layout{display:grid;grid-template-columns:190px minmax(0,1fr);min-height:100vh}
+    #sales-desk .sidebar{background:var(--bg-secondary);border-right:1px solid var(--border-subtle);padding:16px}
+    #sales-desk .content{padding:20px}
+    #sales-desk .brand{display:flex;align-items:center;gap:10px}
+    #sales-desk .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+    #sales-desk .nav{display:flex;flex-direction:column;gap:6px;margin-top:24px}
+    #sales-desk .nav button{border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:12px;color:var(--text-secondary);cursor:pointer;transition:var(--transition)}
+    #sales-desk .nav button:hover{background:var(--bg-card-hover);color:var(--text-primary)}
+    #sales-desk .nav button.active{background:var(--accent-dim);box-shadow:inset 3px 0 0 var(--accent);color:var(--accent)}
+    #sales-desk .panel{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-card)}
+    #sales-desk .metric{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow-card)}
+    #sales-desk .value{font-size:1.45rem;font-weight:600;margin-top:6px}
+    #sales-desk .muted{color:var(--text-muted)!important}
+    #sales-desk .accent{color:var(--accent)!important}
+    #sales-desk .danger{color:var(--danger)!important}
+    #sales-desk .warn{color:var(--warn)!important}
+    #sales-desk .good{color:var(--good)!important}
+    #sales-desk .badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-subtle);background:var(--bg-secondary);padding:5px 9px;border-radius:999px;font-size:.76rem;color:var(--text-secondary)}
+    #sales-desk .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    #sales-desk .grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+    #sales-desk .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    #sales-desk select,#sales-desk input,#sales-desk textarea{background:var(--bg-secondary);color:var(--text-primary);border:1px solid var(--border-subtle);border-radius:11px;padding:10px 12px;width:100%}
+    #sales-desk select option{background:var(--bg-secondary);color:var(--text-primary)}
+    #sales-desk .primary{background:var(--accent);color:#fff!important;border:0;border-radius:11px;padding:10px 14px;font-weight:600;cursor:pointer}
+    #sales-desk .ghost{background:var(--bg-secondary);border:1px solid var(--border-subtle);border-radius:11px;padding:9px 12px;cursor:pointer;color:var(--text-primary)}
+    #sales-desk .tab.hidden{display:none}
+    #sales-desk .track{height:10px;background:var(--bg-secondary);border:1px solid var(--border-subtle);border-radius:999px;overflow:hidden}
+    #sales-desk .fill{display:block;height:100%;border-radius:999px;background:var(--accent);transition:width .35s}
+    #sales-desk .bar-row{margin-top:14px}
+    #sales-desk .bar-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:7px}
+    #sales-desk table{width:100%;border-collapse:collapse}
+    #sales-desk th,#sales-desk td{padding:10px 8px;border-bottom:1px solid var(--border-subtle);text-align:left}
+    #sales-desk th{color:var(--text-muted);font-weight:500}
+    #sales-desk .client-row{cursor:pointer}
+    #sales-desk .client-row:hover{background:var(--bg-card-hover)}
+    #sales-desk .donut-wrap{display:grid;place-items:center;position:relative}
+    #sales-desk .donut-center{position:absolute;text-align:center}
+    #sales-desk .legend{display:grid;gap:8px;margin-top:12px}
+    #sales-desk .legend-row{display:flex;justify-content:space-between;gap:10px;font-size:.86rem}
+    #sales-desk .legend-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:7px}
+    #sales-desk .line1{fill:none;stroke:var(--accent);stroke-width:3}
+    #sales-desk .line2{fill:none;stroke:var(--blue);stroke-width:2.5}
+    #sales-desk .chart-label{fill:var(--text-muted);font-size:11px}
+    #sales-desk .axis-label{fill:var(--text-muted);font-size:11px;font-weight:600;text-anchor:middle}
+    #sales-desk .rank{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--border-subtle);background:var(--bg-secondary);border-radius:13px;padding:13px;margin-top:10px;text-align:left;cursor:pointer;transition:var(--transition)}
+    #sales-desk .rank:hover{border-color:var(--accent)}
+    #sales-desk .modal{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:grid;place-items:center;padding:20px;z-index:20}
+    #sales-desk .modal.hidden{display:none}
+    #sales-desk .modal-card{width:min(900px,100%);max-height:88vh;overflow:auto;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:20px;padding:18px;box-shadow:var(--shadow-card)}
+    #sales-desk .integration-item{border:1px solid var(--border-subtle);background:var(--bg-secondary);border-radius:13px;padding:13px}
+    #sales-desk .funnel{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:end}
+    #sales-desk .funnel-step{border-radius:12px 12px 4px 4px;background:var(--accent);min-height:50px;padding:8px;color:#fff;text-align:center;font-weight:600}
+    #sales-desk .heat-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+    #sales-desk .heat{aspect-ratio:1;border-radius:7px;background:var(--accent-dim);border:1px solid var(--border-subtle)}
+    #sales-desk .info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    #sales-desk .info-box{background:var(--bg-secondary);border:1px solid var(--border-subtle);border-radius:12px;padding:12px}
+    .legend-graph {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+    .legend-graph .item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-graph .line-sample {
+      width: 20px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .legend-graph .dot-sample {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid;
+      display: inline-block;
+    }
+    @media(max-width:800px){
+      #sales-desk .layout{grid-template-columns:1fr}
+      #sales-desk .sidebar{border-right:0;border-bottom:1px solid var(--border-subtle)}
+      #sales-desk .nav{flex-direction:row;overflow:auto}
+      #sales-desk .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #sales-desk .grid2,#sales-desk .grid3{grid-template-columns:1fr}
+      #sales-desk .content{padding:14px}
+    }
+  </style>
+</head>
+<body>
+<section id="sales-desk">
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="dot"></span>
+        <div>
+          <strong>Цифровой энергосбыт</strong>
+          <div class="muted" style="font-size:.75rem">Штормовое · 74 клиента</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button type="button" class="active" data-tab="overview">Обзор</button>
+        <button type="button" data-tab="payments">Платежи</button>
+        <button type="button" data-tab="clients">Клиенты</button>
+        <button type="button" data-tab="risk">Риск неплатежа</button>
+        <button type="button" data-tab="mailing">Рассылки</button>
+      </nav>
+
+      <div class="panel" style="margin-top:24px">
+        <div class="muted" style="font-size:.8rem">Быстрые действия</div>
+        <button id="quickMail" class="ghost" type="button" style="width:100%;margin-top:10px">Создать рассылку</button>
+        <button id="openIntegration" class="ghost" type="button" style="width:100%;margin-top:8px">Связь с сетевой компанией</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+        <div>
+          <span class="badge">● Аналитический режим</span>
+          <h1 style="margin:12px 0 4px;font-size:1.65rem">Рабочее место сотрудника сбыта</h1>
+          <p class="muted" style="margin:0">Платежи, задолженность, клиенты и коммуникации</p>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <label>
+            <span class="muted" style="display:block;font-size:.75rem;margin-bottom:4px">Период</span>
+            <select id="periodSelect">
+              <option value="all">Февраль–июнь</option>
+              <option value="feb">Февраль</option>
+              <option value="mar">Март</option>
+              <option value="apr">Апрель</option>
+              <option value="may">Май</option>
+              <option value="jun">Июнь</option>
+            </select>
+          </label>
+
+          <label>
+            <span class="muted" style="display:block;font-size:.75rem;margin-bottom:4px">Клиенты</span>
+            <select id="typeSelect">
+              <option value="all">Все клиенты</option>
+              <option value="person">Физлица</option>
+              <option value="business">Юрлица</option>
+            </select>
+          </label>
+        </div>
+      </header>
+
+      <section id="overview" class="tab" style="margin-top:16px">
+        <div class="metrics">
+          <div class="metric">
+            <div class="muted">Начислено</div>
+            <div id="mCharged" class="value">896 000 ₽</div>
+            <div class="muted" style="font-size:.78rem">за выбранный период</div>
+          </div>
+          <div class="metric">
+            <div class="muted">Оплачено</div>
+            <div id="mPaid" class="value">874 558 ₽</div>
+            <div class="good" style="font-size:.78rem">97,6% собираемость</div>
+          </div>
+          <div class="metric">
+            <div class="muted">Недоплата</div>
+            <div id="mDebt" class="value danger">21 442 ₽</div>
+            <div class="muted" style="font-size:.78rem">44 начисления</div>
+          </div>
+          <div class="metric">
+            <div class="muted">Клиенты риска</div>
+            <div id="mRisk" class="value">9</div>
+            <div class="warn" style="font-size:.78rem">3 высокого риска</div>
+          </div>
+        </div>
+
+        <div class="grid2" style="margin-top:16px">
+          <section class="panel">
+            <div style="display:flex;justify-content:space-between">
+              <div>
+                <h2 style="margin:0;font-size:1rem">Начисления и оплаты</h2>
+                <p class="muted" style="font-size:.82rem;margin:4px 0 0">Динамика по месяцам</p>
+              </div>
+              <span class="badge">₽</span>
+            </div>
+
+            <svg viewBox="0 0 520 250" style="width:100%;margin-top:12px" role="img" aria-label="График начислений и оплат">
+              <text x="-70" y="125" transform="rotate(-90,-70,125)" class="axis-label">Сумма, ₽ ▲</text>
+              <text x="260" y="235" class="axis-label">Месяц</text>
+
+              <!-- Стрелка вверх и подпись в правом верхнем углу графика -->
+              <g transform="translate(480, 30)">
+                <polygon points="0,10 6,0 12,10" fill="var(--accent)" />
+                <text x="1" y="-2" class="chart-label" font-size="9" fill="var(--accent" font-weight="600">Сумма ▲</text>
+                <text x="15" y="15" class="chart-label" font-size="9" fill="var(--accent" font-weight="600">₽</text>
+              </g>
+
+              <path id="chargedPath" class="line1"></path>
+              <path id="paidPath" class="line2"></path>
+              <g id="monthLabels"></g>
+              <g id="valueLabels" font-size="8" fill="var(--accent)" font-weight="500"></g>
+              <line x1="25" y1="40" x2="480" y2="40" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="3,3"/>
+              <line x1="25" y1="80" x2="480" y2="80" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="3,3"/>
+              <line x1="25" y1="120" x2="480" y2="120" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="3,3"/>
+              <line x1="25" y1="160" x2="480" y2="160" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="3,3"/>
+            </svg>
+
+            <div class="legend-graph">
+              <span class="item">
+                <span class="line-sample" style="background:var(--accent);"></span>
+                Начислено
+              </span>
+              <span class="item">
+                <span class="line-sample" style="background:var(--blue);"></span>
+                Оплачено
+              </span>
+              <span class="item">
+                <span class="dot-sample" style="border-color:var(--accent);"></span>
+                Точки начислений
+              </span>
+              <span class="item">
+                <span style="color:var(--accent); font-weight:600;">▲</span>
+                Рост суммы
+              </span>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2 style="margin:0;font-size:1rem">Структура клиентов</h2>
+            <div class="donut-wrap" style="margin-top:10px">
+              <svg viewBox="0 0 220 220" style="width:210px" role="img" aria-label="Распределение клиентов по платёжным сегментам">
+                <circle cx="110" cy="110" r="74" fill="none" stroke="var(--border-subtle)" stroke-width="28"/>
+                <circle id="segGood" cx="110" cy="110" r="74" fill="none" stroke="var(--good)" stroke-width="28" stroke-dasharray="0 465" transform="rotate(-90 110 110)"/>
+                <circle id="segPartial" cx="110" cy="110" r="74" fill="none" stroke="var(--warn)" stroke-width="28" stroke-dasharray="0 465" transform="rotate(-90 110 110)"/>
+                <circle id="segRisk" cx="110" cy="110" r="74" fill="none" stroke="var(--danger)" stroke-width="28" stroke-dasharray="0 465" transform="rotate(-90 110 110)"/>
+              </svg>
+              <div class="donut-center">
+                <div class="muted" style="font-size:.78rem">Всего</div>
+                <div id="clientTotal" class="value">74</div>
+              </div>
+            </div>
+            <div id="segmentLegend" class="legend"></div>
+          </section>
+        </div>
+
+        <div class="grid3" style="margin-top:16px">
+          <section class="panel">
+            <h2 style="margin:0;font-size:1rem">Платёжная дисциплина</h2>
+            <div id="disciplineBars"></div>
+          </section>
+
+          <section class="panel">
+            <h2 style="margin:0;font-size:1rem">Воронка уведомлений</h2>
+            <p class="muted" style="font-size:.82rem">Демонстрационный сценарий</p>
+            <div id="funnel" class="funnel" style="margin-top:18px"></div>
+          </section>
+
+          <section class="panel">
+            <h2 style="margin:0;font-size:1rem">Активность оплат</h2>
+            <p class="muted" style="font-size:.82rem">Условная тепловая карта за месяц</p>
+            <div id="heatGrid" class="heat-grid" style="margin-top:14px"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="payments" class="tab hidden" style="margin-top:16px">
+        <div class="grid2">
+          <section class="panel">
+            <h2 style="margin:0;font-size:1rem">Платежи и задолженность</h2>
+            <p class="muted" style="font-size:.82rem">Выберите строку для просмотра клиента</p>
+            <div style="overflow:auto;margin-top:12px">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Клиент</th>
+                    <th>Начислено</th>
+                    <th>Оплачено</th>
+                    <th>Разница</th>
+                    <th>Статус</th>
+                  </tr>
+                </thead>
+                <tbody id="paymentRows"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <aside id="paymentCard" class="panel">
+            <span class="badge">Карточка клиента</span>
+            <h2 id="payTitle" style="margin:14px 0 4px">Выберите клиента</h2>
+            <p id="payMeta" class="muted">Данные появятся после выбора строки</p>
+            <div id="payStats" class="grid3" style="margin-top:16px"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="clients" class="tab hidden" style="margin-top:16px">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <div>
+              <h2 style="margin:0;font-size:1rem">Клиентская база</h2>
+              <p class="muted" style="font-size:.82rem">Поиск и сегментация</p>
+            </div>
+            <input id="clientSearch" placeholder="Поиск по имени, адресу или счёту" style="max-width:320px">
+          </div>
+          <div id="clientCards" class="grid3" style="margin-top:14px"></div>
+        </div>
+      </section>
+
+      <section id="risk" class="tab hidden" style="margin-top:16px">
+        <div class="grid2">
+          <section class="panel">
+            <h2 style="margin:0;font-size:1rem">Рейтинг риска неплатежа</h2>
+            <p class="muted" style="font-size:.82rem">Приоритет работы сотрудника</p>
+            <div id="riskList"></div>
+          </section>
+
+          <aside id="riskCard" class="panel">
+            <span class="badge warn">Аналитическая оценка</span>
+            <h2 id="riskTitle" style="margin:14px 0 4px">Выберите клиента</h2>
+            <p id="riskMeta" class="muted">Расшифровка факторов появится здесь</p>
+            <div id="riskFactors" style="margin-top:14px"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="mailing" class="tab hidden" style="margin-top:16px">
+        <div class="grid2">
+          <section class="panel">
+            <h2 style="margin:0;font-size:1rem">Конструктор рассылки</h2>
+
+            <div class="grid2" style="margin-top:14px">
+              <label>
+                <span class="muted" style="font-size:.78rem">Аудитория</span>
+                <select id="mailAudience">
+                  <option value="debt">Клиенты с задолженностью</option>
+                  <option value="risk">Высокий риск неплатежа</option>
+                  <option value="all">Все клиенты</option>
+                  <option value="business">Только юридические лица</option>
+                </select>
+              </label>
+
+              <label>
+                <span class="muted" style="font-size:.78rem">Канал</span>
+                <select id="mailChannel">
+                  <option>SMS</option>
+                  <option>Push</option>
+                  <option>Email</option>
+                  <option>Личный кабинет</option>
+                </select>
+              </label>
+            </div>
+
+            <label style="display:block;margin-top:12px">
+              <span class="muted" style="font-size:.78rem">Сообщение</span>
+              <textarea id="mailText" rows="6">Здравствуйте! По вашему лицевому счёту имеется неоплаченная сумма {Сумма_долга} ₽. Просим произвести оплату до {Дата}.</textarea>
+            </label>
+
+            <div style="display:flex;gap:10px;margin-top:12px">
+              <button id="previewMail" class="ghost" type="button">Предпросмотр</button>
+              <button id="sendMail" class="primary" type="button">Запустить рассылку</button>
+            </div>
+
+            <p id="mailFeedback" class="muted" aria-live="polite"></p>
+          </section>
+
+          <aside class="panel">
+            <h2 style="margin:0;font-size:1rem">Предпросмотр</h2>
+            <div id="mailPreview" class="integration-item" style="margin-top:14px">
+              <div class="muted" style="font-size:.78rem">Получатель</div>
+              <strong>Потребитель П-24</strong>
+              <p style="margin-bottom:0">Сообщение появится после нажатия «Предпросмотр».</p>
+            </div>
+
+            <div class="info-grid" style="margin-top:14px">
+              <div class="info-box">
+                <div class="muted">Получателей</div>
+                <strong id="mailCount">18</strong>
+              </div>
+              <div class="info-box">
+                <div class="muted">Ожидаемая доставка</div>
+                <strong>94%</strong>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="integrationModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Взаимодействие со сетевой компанией">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+        <div>
+          <span class="badge">Отдельный контур</span>
+          <h2 style="margin:12px 0 4px">Взаимодействие со сетевой компанией</h2>
+          <p class="muted" style="margin:0">Технические сведения доступны отдельно и не перегружают основной кабинет.</p>
+        </div>
+        <button id="closeIntegration" class="ghost" type="button">Закрыть</button>
+      </div>
+
+      <div class="grid3" style="margin-top:16px">
+        <div class="metric"><div class="muted">Активные отключения</div><div class="value">1</div></div>
+        <div class="metric"><div class="muted">Проблемы качества</div><div class="value warn">3</div></div>
+        <div class="metric"><div class="muted">ПУ без связи</div><div class="value danger">3</div></div>
+      </div>
+
+      <div class="grid2" style="margin-top:16px">
+        <section class="panel">
+          <h3 style="margin:0;font-size:1rem">Технические события</h3>
+
+          <div class="integration-item" style="margin-top:12px">
+            <strong>L6 · рост небаланса</strong>
+            <p class="muted" style="margin:5px 0 0">Может повлиять на корректность дистанционных данных по 8 клиентам.</p>
+          </div>
+
+          <div class="integration-item" style="margin-top:10px">
+            <strong>ЗТП-921 · низкое напряжение</strong>
+            <p class="muted" style="margin:5px 0 0">Зафиксировано у двух потребителей. Рекомендуется учитывать при разборе обращений.</p>
+          </div>
+
+          <div class="integration-item" style="margin-top:10px">
+            <strong>ПУ П-11 · потеря связи</strong>
+            <p class="muted" style="margin:5px 0 0">Начисление может потребовать проверки способа расчёта.</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3 style="margin:0;font-size:1rem">Передача обращения</h3>
+
+          <label style="display:block;margin-top:12px">
+            <span class="muted" style="font-size:.78rem">Тип проблемы</span>
+            <select id="networkIssue">
+              <option>Некорректные показания ПУ</option>
+              <option>Низкое напряжение</option>
+              <option>Отключение</option>
+              <option>Отсутствие связи</option>
+            </select>
+          </label>
+
+          <label style="display:block;margin-top:10px">
+            <span class="muted" style="font-size:.78rem">Комментарий</span>
+            <textarea id="networkComment" rows="5">Просим проверить технические данные по клиенту П-11.</textarea>
+          </label>
+
+          <button id="sendNetwork" class="primary" type="button" style="margin-top:10px">Передать в сетевую компанию</button>
+          <p id="networkFeedback" class="muted" aria-live="polite"></p>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="assets/js/api.js"></script>
+<script src="assets/js/app_sales.js"></script>
+</body>
+</html>
